@@ -12,6 +12,22 @@ export const supabase = (supabaseUrl && supabaseAnonKey && supabaseUrl !== 'YOUR
 
 export const isSupabase = !!supabase;
 
+// Sanitize empty strings for PostgreSQL date/time/uuid columns
+const sanitizeTaskPayload = (payload = {}) => {
+  const clean = { ...payload };
+  if (clean.due_time === '') clean.due_time = null;
+  if (clean.repeat_until === '') clean.repeat_until = null;
+  if (clean.exam_id === '') clean.exam_id = null;
+  if (clean.repeat_type === '') clean.repeat_type = null;
+  return clean;
+};
+
+const sanitizeExamPayload = (payload = {}) => {
+  const clean = { ...payload };
+  if (clean.time === '') clean.time = null;
+  return clean;
+};
+
 // Supabase DB operations reflecting schema and RLS policies
 export const supabaseDb = {
   profiles: {
@@ -104,11 +120,12 @@ export const supabaseDb = {
     },
     create: async (userId, taskData) => {
       if (!supabase) throw new Error('Supabase client not initialized');
+      const cleanData = sanitizeTaskPayload(taskData);
       const { data, error } = await supabase
         .from('tasks')
         .insert({
           user_id: userId,
-          ...taskData,
+          ...cleanData,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })
@@ -119,10 +136,11 @@ export const supabaseDb = {
     },
     update: async (id, updates) => {
       if (!supabase) throw new Error('Supabase client not initialized');
+      const cleanUpdates = sanitizeTaskPayload(updates);
       const { data, error } = await supabase
         .from('tasks')
         .update({
-          ...updates,
+          ...cleanUpdates,
           updated_at: new Date().toISOString()
         })
         .eq('id', id)
@@ -370,13 +388,16 @@ export const supabaseDb = {
       } else {
         const { data, error } = await supabase
           .from('habit_logs')
-          .upsert({
-            user_id: userId,
-            habit_id: habitId,
-            date,
-            completed: true,
-            updated_at: new Date().toISOString()
-          })
+          .upsert(
+            {
+              user_id: userId,
+              habit_id: habitId,
+              date,
+              completed: true,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'user_id,habit_id,date' }
+          )
           .select()
           .single();
         if (error) throw error;
@@ -450,11 +471,12 @@ export const supabaseDb = {
     },
     create: async (userId, examData) => {
       if (!supabase) throw new Error('Supabase client not initialized');
+      const cleanData = sanitizeExamPayload(examData);
       const { data, error } = await supabase
         .from('exams')
         .insert({
           user_id: userId,
-          ...examData,
+          ...cleanData,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })
@@ -465,9 +487,10 @@ export const supabaseDb = {
     },
     update: async (id, updates) => {
       if (!supabase) throw new Error('Supabase client not initialized');
+      const cleanUpdates = sanitizeExamPayload(updates);
       const { data, error } = await supabase
         .from('exams')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ ...cleanUpdates, updated_at: new Date().toISOString() })
         .eq('id', id)
         .select()
         .single();

@@ -11,6 +11,35 @@ export const AuthProvider = ({ children }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const ensureSupabaseProfile = async (authUser) => {
+    if (!authUser) return null;
+    let prof = await repo.profiles.get(authUser.id);
+    if (!prof) {
+      const fallbackName = authUser.email ? authUser.email.split('@')[0] : 'Student';
+      prof = await repo.profiles.create(authUser.id, {
+        student_id: fallbackName.toLowerCase(),
+        name: fallbackName,
+        university: '',
+        degree: '',
+        branch: '',
+        year: 1,
+        semester: 1
+      });
+      await repo.settings.update(authUser.id, {
+        sound_enabled: true,
+        sound_volume: 0.5,
+        pomodoro_focus: 25,
+        pomodoro_short_break: 5,
+        pomodoro_long_break: 15,
+        pomodoro_sessions_count: 4,
+        auto_start_breaks: false,
+        auto_start_focus: false,
+        weekly_focus_target: 10
+      });
+    }
+    return prof;
+  };
+
   // Load session on startup
   useEffect(() => {
     const initAuth = async () => {
@@ -20,7 +49,7 @@ export const AuthProvider = ({ children }) => {
           const { data: { session } } = await supabase.auth.getSession();
           if (session) {
             setUser(session.user);
-            const prof = await repo.profiles.get(session.user.id);
+            const prof = await ensureSupabaseProfile(session.user);
             setProfile(prof);
           }
           
@@ -28,7 +57,7 @@ export const AuthProvider = ({ children }) => {
           const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
             if (session) {
               setUser(session.user);
-              const prof = await repo.profiles.get(session.user.id);
+              const prof = await ensureSupabaseProfile(session.user);
               setProfile(prof);
             } else {
               setUser(null);

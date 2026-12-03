@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS public.habits (
 -- 9. Habit Logs
 CREATE TABLE IF NOT EXISTS public.habit_logs (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id uuid NOT NULL REFERENCES public.habits(id) ON DELETE CASCADE,
+    user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
     habit_id uuid NOT NULL REFERENCES public.habits(id) ON DELETE CASCADE,
     date date NOT NULL,
     completed boolean DEFAULT true,
