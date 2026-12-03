@@ -16,21 +16,27 @@ export default function MobileAppDownloadModal({ isOpen, onClose, deferredPrompt
   const [downloading, setDownloading] = useState(false);
   const [notifPerm, setNotifPerm] = useState(() => notificationEngine.getPermission());
 
+  const inspectRelease = async () => {
+    setChecking(true);
+    const info = await mobileReleaseService.checkSupabaseRelease();
+    setReleaseInfo(info);
+    setChecking(false);
+  };
+
   useEffect(() => {
     if (!isOpen) return;
     setNotifPerm(notificationEngine.getPermission());
-    const inspect = async () => {
-      setChecking(true);
-      const info = await mobileReleaseService.checkSupabaseRelease();
-      setReleaseInfo(info);
-      setChecking(false);
-    };
-    inspect();
+    inspectRelease();
   }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleSupabaseDownload = async () => {
+    if (!releaseInfo?.available) {
+      sfx.click();
+      toast.info(`Upload "${mobileReleaseService.defaultFileName}" to Supabase Storage → "${mobileReleaseService.bucket}", or install the Instant Mobile App (PWA) below.`);
+      return;
+    }
     try {
       setDownloading(true);
       sfx.click();
@@ -127,15 +133,25 @@ export default function MobileAppDownloadModal({ isOpen, onClose, deferredPrompt
                 </p>
               </div>
 
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border flex-shrink-0 ${
-                  releaseInfo?.available
-                    ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
-                    : 'bg-amber-400/15 text-amber-300 border-amber-400/30'
-                }`}
-              >
-                {checking ? 'Checking...' : releaseInfo?.available ? 'Live Build' : 'Awaiting APK'}
-              </span>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <span
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                    releaseInfo?.available
+                      ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
+                      : 'bg-amber-400/15 text-amber-300 border-amber-400/30'
+                  }`}
+                >
+                  {checking ? 'Checking...' : releaseInfo?.available ? 'Live Build' : 'Awaiting APK'}
+                </span>
+                <button
+                  type="button"
+                  onClick={inspectRelease}
+                  disabled={checking}
+                  className="text-xs text-sky-300 hover:underline cursor-pointer disabled:opacity-40"
+                >
+                  Refresh
+                </button>
+              </div>
             </div>
 
             {!checking && !releaseInfo?.available && (

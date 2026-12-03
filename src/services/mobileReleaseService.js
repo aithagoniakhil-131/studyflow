@@ -114,7 +114,11 @@ export const mobileReleaseService = {
     // Fallback: authenticated blob download via Supabase SDK
     const { data: blob, error } = await supabase.storage.from(DEFAULT_BUCKET).download(fileName);
     if (error || !blob) {
-      throw new Error(error?.message || `File "${fileName}" not found in Supabase bucket "${DEFAULT_BUCKET}".`);
+      const msg = error?.message || '';
+      if (/bucket/i.test(msg)) {
+        throw new Error(`Storage bucket "${DEFAULT_BUCKET}" was just created—refresh or upload "${fileName}" in Supabase Storage.`);
+      }
+      throw new Error(`No APK "${fileName}" uploaded yet in Supabase Storage → "${DEFAULT_BUCKET}".`);
     }
 
     const blobUrl = URL.createObjectURL(blob);
