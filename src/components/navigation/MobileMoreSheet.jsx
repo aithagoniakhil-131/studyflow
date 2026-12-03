@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   CalendarDays, CalendarRange, FileText, Library, 
   BarChart3, Compass, Bot, Settings, Volume2, VolumeX, 
-  LogOut, X, Sparkles 
+  LogOut, X, Sparkles, StickyNote, Radar, Smartphone, Bell 
 } from 'lucide-react';
 
 export default function MobileMoreSheet({ 
@@ -11,7 +11,10 @@ export default function MobileMoreSheet({
   onClose, 
   settings, 
   onToggleMute, 
-  onLogout 
+  onLogout,
+  onOpenDownloadModal,
+  onEnableReminders,
+  notifPermission
 }) {
   const navigate = useNavigate();
 
@@ -37,11 +40,13 @@ export default function MobileMoreSheet({
   if (!isOpen) return null;
 
   const moreItems = [
+    { name: 'Notes & Sticky', path: '/notes', icon: StickyNote, color: 'text-amber-300' },
     { name: 'Calendar', path: '/calendar', icon: CalendarDays, color: 'text-cyan-400' },
     { name: 'Weekly Planner', path: '/planner', icon: CalendarRange, color: 'text-indigo-400' },
     { name: 'Exams', path: '/exams', icon: FileText, color: 'text-rose-400' },
     { name: 'Resources', path: '/resources', icon: Library, color: 'text-amber-400' },
     { name: 'Analytics', path: '/analytics', icon: BarChart3, color: 'text-emerald-400' },
+    { name: 'AI Updates', path: '/ai-updates', icon: Radar, color: 'text-sky-300' },
     { name: 'Motivation', path: '/motivation', icon: Compass, color: 'text-brand-purple-hover' },
     { name: 'AI Assistant', path: '/ai-assistant', icon: Bot, color: 'text-purple-300' },
     { name: 'Settings', path: '/settings', icon: Settings, color: 'text-zinc-300' },
@@ -107,8 +112,42 @@ export default function MobileMoreSheet({
           })}
         </div>
 
-        {/* Footer Actions: Sound Toggle + Logout */}
-        <div className="space-y-2 pt-3 border-t border-border-card/30">
+        {/* Footer Actions: Download Mobile App + Reminders + Sound + Logout */}
+        <div className="space-y-2.5 pt-3 border-t border-white/[0.08]">
+          {onOpenDownloadModal && (
+            <button
+              onClick={() => {
+                onClose();
+                onOpenDownloadModal();
+              }}
+              className="w-full flex items-center justify-center gap-2 p-3.5 neon-app-btn rounded-2xl text-xs font-bold text-white cursor-pointer active:scale-95 min-h-[46px]"
+            >
+              <Smartphone className="w-4 h-4 text-sky-300" />
+              <span>Download Mobile App (Supabase)</span>
+            </button>
+          )}
+
+          {onEnableReminders && (
+            <button
+              onClick={() => {
+                onEnableReminders();
+              }}
+              className="w-full flex items-center justify-between p-3 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-2xl text-xs font-medium text-zinc-200 cursor-pointer active:scale-95 min-h-[44px]"
+            >
+              <span className="flex items-center gap-2 font-medium text-white">
+                <Bell className="w-4 h-4 text-sky-300" />
+                Mobile Push Reminders
+              </span>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${
+                notifPermission === 'granted'
+                  ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
+                  : 'bg-amber-400/15 text-amber-300 border-amber-400/30'
+              }`}>
+                {notifPermission === 'granted' ? 'ACTIVE' : 'ENABLE'}
+              </span>
+            </button>
+          )}
+
           <button
             onClick={onToggleMute}
             className="w-full flex items-center justify-between p-3 bg-zinc-900/50 hover:bg-zinc-900 border border-border-card/40 rounded-2xl text-xs font-medium text-text-muted hover:text-text-primary transition-all cursor-pointer active:scale-95 min-h-[44px]"

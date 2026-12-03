@@ -1,38 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   /* Fonts */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Theme Colors from Stitch Designs */
-  --color-bg-base: #0F0F12;
-  --color-bg-sidebar: #13131A;
-  --color-bg-card: #171721;
-  --color-border-card: #222230;
+  /* Rayse-Inspired Obsidian Frosted Theme Colors */
+  --color-bg-base: #07080B;
+  --color-bg-sidebar: rgba(15, 16, 22, 0.72);
+  --color-bg-card: rgba(18, 19, 26, 0.76);
+  --color-border-card: rgba(255, 255, 255, 0.08);
   
   --color-brand-purple: #9D7BF5;
   --color-brand-purple-hover: #B094F7;
-  --color-brand-purple-bg: rgba(157, 123, 245, 0.1);
-  --color-brand-purple-border: rgba(157, 123, 245, 0.3);
+  --color-brand-purple-bg: rgba(157, 123, 245, 0.12);
+  --color-brand-purple-border: rgba(157, 123, 245, 0.32);
   
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #E4E4E7;
-  --color-text-muted: #8C8C9E;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #D4D4D8;
+  --color-text-muted: #8B8E9B;
 
   /* Priority Levels */
-  --color-priority-high: #EF4444;
-  --color-priority-high-bg: #451A1A;
-  --color-priority-high-border: #EF444430;
+  --color-priority-high: #F87171;
+  --color-priority-high-bg: rgba(239, 68, 68, 0.12);
+  --color-priority-high-border: rgba(239, 68, 68, 0.25);
   
-  --color-priority-medium: #06B6D4;
-  --color-priority-medium-bg: #0E2B35;
-  --color-priority-medium-border: #06B6D430;
+  --color-priority-medium: #38BDF8;
+  --color-priority-medium-bg: rgba(56, 189, 248, 0.12);
+  --color-priority-medium-border: rgba(56, 189, 248, 0.25);
   
-  --color-priority-low: #8C8C9E;
-  --color-priority-low-bg: #222230;
-  --color-priority-low-border: #8C8C9E30;
+  --color-priority-low: #94A3B8;
+  --color-priority-low-bg: rgba(148, 163, 184, 0.1);
+  --color-priority-low-border: rgba(148, 163, 184, 0.2);
 
   /* Status Colors */
   --color-status-pending: #FBBF24;
@@ -43,8 +44,31 @@
 
 /* Custom Base Styles */
 @layer base {
+  html {
+    color-scheme: dark;
+    font-size: 16px;
+  }
+
+  @media (min-width: 1280px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    html {
+      font-size: 18.5px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 20px;
+    }
+  }
+
   body {
-    background-color: var(--color-bg-base);
+    background-color: #06070A;
     color: var(--color-text-primary);
     font-family: var(--font-sans);
     margin: 0;
@@ -53,6 +77,7 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -61,19 +86,89 @@
   }
 }
 
-/* Glassmorphism utility classes */
+/* Ambient Aurora Mesh Background */
+.rayse-aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 52% at 6% 86%, rgba(234, 88, 12, 0.22) 0%, rgba(234, 88, 12, 0) 68%),
+    radial-gradient(48% 55% at 14% 58%, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0) 70%),
+    radial-gradient(44% 46% at 88% 12%, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0) 65%),
+    radial-gradient(50% 48% at 72% 88%, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0) 70%),
+    #06070A;
+}
+
+/* Rayse Glassmorphism & Obsidian Surface Utilities */
 .glass-panel {
-  background: rgba(23, 23, 33, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--color-border-card);
+  background: rgba(15, 16, 22, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 45px -15px rgba(0, 0, 0, 0.65);
 }
 
 .glass-card {
-  background: rgba(23, 23, 33, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--color-border-card);
+  background: rgba(19, 20, 27, 0.68);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.rayse-surface {
+  background: linear-gradient(180deg, rgba(22, 23, 30, 0.88) 0%, rgba(12, 13, 18, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+.rayse-sidebar-glass {
+  background: rgba(14, 15, 21, 0.66);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth page enter transition */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Neon Download App Button Glow */
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.45), 0 0 24px rgba(157, 123, 245, 0.28), inset 0 0 10px rgba(56, 189, 248, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.78), 0 0 36px rgba(157, 123, 245, 0.48), inset 0 0 14px rgba(56, 189, 248, 0.28);
+  }
+}
+
+.neon-app-btn {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(168, 85, 247, 0.22));
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  animation: neonPulse 2.6s ease-in-out infinite;
+}
+
+.neon-app-btn:hover {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(168, 85, 247, 0.34));
+  border-color: rgba(125, 211, 252, 0.95);
 }
 
 /* Webkit Scrollbar Customization */
@@ -83,20 +178,19 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg-base);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-card);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-brand-purple-border);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* Safe Area Inset Support */
 .pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
 }
-

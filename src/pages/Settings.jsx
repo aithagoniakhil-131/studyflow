@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
 import { repo } from '../services/repo';
+import { sfx } from '../services/sfxEngine';
+import { notificationEngine } from '../services/notificationEngine';
 import { Card, CardHeader, CardBody } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -730,6 +732,32 @@ export default function Settings() {
                     className="w-full accent-brand-purple cursor-pointer disabled:opacity-30"
                   />
                 </div>
+
+                {/* Dopamine SFX Soundboard Preview */}
+                <div className="pt-2 border-t border-white/[0.08] space-y-2.5">
+                  <div className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                    Test Dopamine SFX
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { label: 'XP Chime', fn: () => sfx.xp(true, formData.soundVolume) },
+                      { label: 'Task Pop', fn: () => sfx.taskComplete(2, true, formData.soundVolume) },
+                      { label: 'Quest Claim', fn: () => sfx.questClaim(true, formData.soundVolume) },
+                      { label: 'Level Up', fn: () => sfx.levelUp(true, formData.soundVolume) },
+                      { label: 'Reminder Ping', fn: () => sfx.reminder(true, formData.soundVolume) }
+                    ].map(btn => (
+                      <button
+                        key={btn.label}
+                        type="button"
+                        disabled={!formData.soundEnabled}
+                        onClick={btn.fn}
+                        className="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-white cursor-pointer disabled:opacity-35 transition-all active:scale-95"
+                      >
+                        ▶ {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </CardBody>
             </Card>
           )}
@@ -744,6 +772,36 @@ export default function Settings() {
                 </div>
               </CardHeader>
               <CardBody className="p-5 space-y-3 text-left">
+                {/* Real Browser / Mobile Push Permission Card */}
+                <div className="p-4 rounded-xl bg-sky-500/[0.08] border border-sky-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                  <div>
+                    <div className="text-xs font-bold text-white">Real Mobile & Desktop Push Alerts</div>
+                    <div className="text-xs text-zinc-400 mt-0.5">
+                      Permission status: <strong className="text-sky-300 uppercase">{notificationEngine.getPermission()}</strong>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const perm = await notificationEngine.requestPermission();
+                        if (perm === 'granted') {
+                          await notificationEngine.sendNativeNotification({
+                            title: '🔥 StudyFlow Mobile Alert',
+                            body: 'Real notification reminders are active on this device!',
+                            url: '/dashboard'
+                          });
+                          toast.success('Device notifications enabled!');
+                        } else {
+                          toast.info(`Notification status: ${perm}`);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-bold cursor-pointer"
+                    >
+                      Enable & Test Alert
+                    </button>
+                  </div>
+                </div>
                 {[
                   { id: 'notifStudy', title: 'Study Session Reminders', desc: 'Alerts when scheduled study sessions begin' },
                   { id: 'notifTasks', title: 'Task Deadline Warnings', desc: 'Notifications for upcoming high-priority assignments' },

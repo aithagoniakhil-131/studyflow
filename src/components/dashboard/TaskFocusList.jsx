@@ -4,33 +4,15 @@ import { Button } from '../ui/Button';
 import { Play, Link as LinkIcon, Check, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+import { formatTime12Hour } from '../../utils/timeFormat';
+
 export default function TaskFocusList({ tasks = [], onToggleComplete, onStartFocus }) {
   const navigate = useNavigate();
   
   const todayTasks = tasks.filter(t => t.status !== 'cancelled');
 
-  const formatTime = (timeStr) => {
-    if (!timeStr) return '';
-    try {
-      const [hours, minutes] = timeStr.split(':');
-      const h = parseInt(hours);
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      const displayHours = h % 12 || 12;
-      return `${displayHours}:${minutes} ${ampm}`;
-    } catch (e) {
-      return timeStr;
-    }
-  };
-
-  const formatCompletedTime = (timestamp) => {
-    if (!timestamp) return '';
-    try {
-      const date = new Date(timestamp);
-      return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    } catch (e) {
-      return '';
-    }
-  };
+  const formatTime = (timeStr) => formatTime12Hour(timeStr);
+  const formatCompletedTime = (timestamp) => formatTime12Hour(timestamp);
 
   return (
     <Card className="border border-border-card/40 bg-bg-card/50">

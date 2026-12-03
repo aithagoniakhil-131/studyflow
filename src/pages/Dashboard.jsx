@@ -14,11 +14,13 @@ import WeeklyStudyChart from '../components/dashboard/WeeklyStudyChart';
 import DisciplineCard from '../components/dashboard/DisciplineCard';
 import UpcomingPanel from '../components/dashboard/UpcomingPanel';
 import MotivationCard from '../components/dashboard/MotivationCard';
-import DashboardFocusCard from '../components/dashboard/DashboardFocusCard';
 import QuickActions from '../components/dashboard/QuickActions';
+import RayseBentoHeader from '../components/dashboard/RayseBentoHeader';
+import SubjectRingCard from '../components/dashboard/SubjectRingCard';
+import PinnedStickiesCard from '../components/dashboard/PinnedStickiesCard';
+import GamificationQuestHub from '../components/dashboard/GamificationQuestHub';
 import { Skeleton } from '../components/ui/Skeleton';
 import { getLevelFromXP } from '../services/gamificationEngine';
-import { Zap } from 'lucide-react';
 
 import {
   calculateTaskProgress,
@@ -43,6 +45,8 @@ export default function Dashboard() {
   const [habitLogs, setHabitLogs] = useState([]);
   const [studySessions, setStudySessions] = useState([]);
   const [exams, setExams] = useState([]);
+  const [semesterGoals, setSemesterGoals] = useState([]);
+  const [stickies, setStickies] = useState([]);
 
   // UI States
   const [loading, setLoading] = useState(true);
@@ -59,13 +63,15 @@ export default function Dashboard() {
       fourteenDaysAgo.setDate(today.getDate() - 13);
       const startDate = fourteenDaysAgo.toISOString().split('T')[0];
 
-      const [profData, tasksData, habitsData, logsData, sessionsData, examsData] = await Promise.all([
+      const [profData, tasksData, habitsData, logsData, sessionsData, examsData, goalsData, stickiesData] = await Promise.all([
         repo.profiles.get(user.id),
         repo.tasks.list(user.id),
         repo.habits.list(user.id),
         repo.habitLogs.listForWeek(user.id, startDate, endDate),
         repo.studySessions.list(user.id),
-        repo.exams.list(user.id)
+        repo.exams.list(user.id),
+        repo.semesterGoals.list(user.id),
+        repo.stickyNotes.list(user.id)
       ]);
 
       setProfile(profData);
@@ -74,6 +80,8 @@ export default function Dashboard() {
       setHabitLogs(logsData);
       setStudySessions(sessionsData);
       setExams(examsData);
+      setSemesterGoals(goalsData);
+      setStickies(stickiesData);
       setError(null);
     } catch (err) {
       console.error('Error loading dashboard data:', err);
@@ -268,6 +276,16 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Rayse Top Bento Hero: Live Digital Clock / Focus Hub + Next Exam Spotlight */}
+      <RayseBentoHeader
+        studyTimeStr={studyTimeText}
+        streak={streak}
+        levelInfo={levelInfo}
+        upcomingExams={upcomingExamsList}
+        semesterGoals={semesterGoals}
+        tasks={tasks}
+      />
+
       {/* Top row overview stats cards */}
       <DashboardOverview 
         progressPct={progress.percentage}
@@ -277,36 +295,16 @@ export default function Dashboard() {
         semesterStr={`Semester ${profile?.semester || 1}`}
       />
 
-      {/* Gamification Level & XP Progress Widget */}
-      <div className="bg-zinc-950/70 border border-border-card/45 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm text-left">
-        <div className="flex items-center gap-3">
-          <div className="bg-brand-purple-bg/90 border border-brand-purple/30 text-brand-purple-hover font-black text-xs px-3 py-1.5 rounded-xl uppercase tracking-wider font-display flex items-center gap-1.5 shadow-sm shadow-brand-purple/10">
-            <Zap className="w-3.5 h-3.5 text-brand-purple-hover fill-brand-purple-hover/20" />
-            Level {levelInfo.currentLevel}
-          </div>
-          <div className="leading-tight">
-            <div className="text-xs font-extrabold text-text-primary">
-              {levelInfo.currentXP.toLocaleString()} XP Total
-            </div>
-            <div className="text-[10px] text-text-muted mt-0.5">
-              {levelInfo.xpToNextLevel} XP to Level {levelInfo.currentLevel + 1}
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full sm:max-w-xs md:max-w-md space-y-1">
-          <div className="flex justify-between text-[9px] font-bold text-text-muted uppercase tracking-wider">
-            <span>Level Progress</span>
-            <span>{levelInfo.progressPercentage}%</span>
-          </div>
-          <div className="w-full bg-zinc-900 border border-border-card/30 h-2 rounded-full overflow-hidden p-0.5">
-            <div 
-              className="bg-gradient-to-r from-brand-purple to-cyan-400 h-full rounded-full transition-all duration-500 shadow-sm shadow-brand-purple/40"
-              style={{ width: `${levelInfo.progressPercentage}%` }}
-            />
-          </div>
-        </div>
-      </div>
+      {/* Gaming Psychology Daily Quests, Rank & Weekly Progress Report */}
+      <GamificationQuestHub
+        levelInfo={levelInfo}
+        streak={streak}
+        tasks={tasks}
+        habitLogs={habitLogs}
+        studySessions={studySessions}
+        disciplineScore={discipline.score}
+        onQuestClaimed={fetchData}
+      />
 
       {/* Overdue alert block if overdue tasks exist */}
       <OverdueTasks 
@@ -330,30 +328,32 @@ export default function Dashboard() {
             chartData={weeklyHoursData}
             onStartFocus={handleStartGeneralFocus}
           />
+
+          {/* Anime quote motivation card */}
+          <MotivationCard />
         </div>
 
         {/* Right Column (col-span 5 or 4 on large screens) */}
         <div className="lg:col-span-5 xl:col-span-4 space-y-6 text-left">
-          {/* Dedicated Focus Session Hub */}
-          <DashboardFocusCard 
-            studyTimeStr={studyTimeText}
-            streak={streak}
-            currentLevel={levelInfo.currentLevel}
+          {/* Segmented Subject Distribution Ring Gauge */}
+          <SubjectRingCard
+            studySessions={studySessions}
+            tasks={tasks}
           />
 
-          {/* Anime quote motivation card */}
-          <MotivationCard />
+          {/* Pinned Sticky Notes Quick-Glance */}
+          <PinnedStickiesCard stickies={stickies} />
+
+          {/* Discipline Score & 14-Day Matrix */}
+          <DisciplineCard 
+            disciplineScore={discipline.score}
+            activityHistory={activityHistory}
+          />
 
           {/* Upcoming deadlines and exams panel */}
           <UpcomingPanel 
             exams={upcomingExamsList}
             tasks={upcomingDeadlinesList}
-          />
-
-          {/* Discipline Score card */}
-          <DisciplineCard 
-            disciplineScore={discipline.score}
-            activityHistory={activityHistory}
           />
 
           {/* Quick Actions (Focus Timer / Add Exam shortcuts) */}
@@ -370,15 +370,14 @@ export default function Dashboard() {
           onStartFocus={handleStartFocus}
         />
 
-        {/* 2. Focus Session Hub (Prominent full-width on mobile) */}
-        <DashboardFocusCard 
-          studyTimeStr={studyTimeText}
-          streak={streak}
-          currentLevel={levelInfo.currentLevel}
+        {/* 2. Subject Ring Gauge */}
+        <SubjectRingCard
+          studySessions={studySessions}
+          tasks={tasks}
         />
 
-        {/* 3. Motivation Card */}
-        <MotivationCard />
+        {/* 3. Pinned Sticky Notes */}
+        <PinnedStickiesCard stickies={stickies} />
 
         {/* 4. Weekly Study Graph */}
         <WeeklyStudyChart 
@@ -398,7 +397,8 @@ export default function Dashboard() {
           activityHistory={activityHistory}
         />
 
-        {/* 7. Quick Actions */}
+        {/* 7. Motivation & Quick Actions */}
+        <MotivationCard />
         <QuickActions />
       </div>
     </div>

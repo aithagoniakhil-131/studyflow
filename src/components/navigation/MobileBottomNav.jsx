@@ -14,7 +14,7 @@ export default function MobileBottomNav({ onOpenMore }) {
 
   return (
     <nav 
-      className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-zinc-950/90 backdrop-blur-xl border-t border-border-card/60 rounded-t-2xl shadow-[0_-8px_30px_rgba(0,0,0,0.7)] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
+      className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#0A0B10]/90 backdrop-blur-2xl border-t border-white/[0.08] rounded-t-2xl shadow-[0_-8px_30px_rgba(0,0,0,0.75)] px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
       aria-label="Mobile Navigation"
     >
       <div className="flex items-center justify-around max-w-md mx-auto">

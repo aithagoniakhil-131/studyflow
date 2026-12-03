@@ -75,9 +75,9 @@ export default function WeeklyStudyChart({ chartData = [], onStartFocus }) {
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.02)' }} />
                 <Bar 
                   dataKey="hours" 
-                  fill="#9D7BF5" 
-                  radius={[4, 4, 0, 0]} 
-                  maxBarSize={30}
+                  fill="#F8FAFC" 
+                  radius={[6, 6, 0, 0]} 
+                  maxBarSize={26}
                 />
               </BarChart>
             </ResponsiveContainer>

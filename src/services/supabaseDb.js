@@ -1,5 +1,6 @@
 // Supabase Driver for StudyFlow (Production Engine)
 import { createClient } from '@supabase/supabase-js';
+import { localStorageDb } from './localStorageDb';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -641,6 +642,114 @@ export const supabaseDb = {
         .delete()
         .eq('id', id);
       if (error) throw error;
+      return true;
+    }
+  },
+
+  notes: {
+    list: async (userId) => {
+      if (!supabase) return localStorageDb.notes.list(userId);
+      const { data, error } = await supabase
+        .from('notes')
+        .select('*')
+        .eq('user_id', userId)
+        .order('pinned', { ascending: false })
+        .order('updated_at', { ascending: false });
+      if (error) return localStorageDb.notes.list(userId);
+      return data;
+    },
+    create: async (userId, noteData) => {
+      if (!supabase) return localStorageDb.notes.create(userId, noteData);
+      const now = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('notes')
+        .insert({
+          user_id: userId,
+          title: noteData.title || 'Untitled Note',
+          subject: noteData.subject || 'General',
+          tags: noteData.tags || [],
+          pinned: !!noteData.pinned,
+          content: noteData.content || '',
+          created_at: now,
+          updated_at: now
+        })
+        .select()
+        .single();
+      if (error) return localStorageDb.notes.create(userId, noteData);
+      return data;
+    },
+    update: async (id, updates) => {
+      if (!supabase) return localStorageDb.notes.update(id, updates);
+      const { data, error } = await supabase
+        .from('notes')
+        .update({ ...updates, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) return localStorageDb.notes.update(id, updates);
+      return data;
+    },
+    delete: async (id) => {
+      if (!supabase) return localStorageDb.notes.delete(id);
+      const { error } = await supabase
+        .from('notes')
+        .delete()
+        .eq('id', id);
+      if (error) return localStorageDb.notes.delete(id);
+      return true;
+    }
+  },
+
+  stickyNotes: {
+    list: async (userId) => {
+      if (!supabase) return localStorageDb.stickyNotes.list(userId);
+      const { data, error } = await supabase
+        .from('sticky_notes')
+        .select('*')
+        .eq('user_id', userId)
+        .order('pinned', { ascending: false })
+        .order('updated_at', { ascending: false });
+      if (error) return localStorageDb.stickyNotes.list(userId);
+      return data;
+    },
+    create: async (userId, stickyData) => {
+      if (!supabase) return localStorageDb.stickyNotes.create(userId, stickyData);
+      const now = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('sticky_notes')
+        .insert({
+          user_id: userId,
+          title: stickyData.title || 'Quick Note',
+          content: stickyData.content || '',
+          color: stickyData.color || 'amber',
+          subject: stickyData.subject || 'General',
+          pinned: !!stickyData.pinned,
+          created_at: now,
+          updated_at: now
+        })
+        .select()
+        .single();
+      if (error) return localStorageDb.stickyNotes.create(userId, stickyData);
+      return data;
+    },
+    update: async (id, updates) => {
+      if (!supabase) return localStorageDb.stickyNotes.update(id, updates);
+      const { data, error } = await supabase
+        .from('sticky_notes')
+        .update({ ...updates, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) return localStorageDb.stickyNotes.update(id, updates);
+      return data;
+    },
+    delete: async (id) => {
+      if (!supabase) return localStorageDb.stickyNotes.delete(id);
+      const { error } = await supabase
+        .from('sticky_notes')
+        .delete()
+        .eq('id', id);
+      if (error) return localStorageDb.stickyNotes.delete(id);
       return true;
     }
   }

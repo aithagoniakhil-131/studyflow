@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, CardHeader, CardBody } from '../ui/Card';
 import { FileText, CheckSquare, Calendar, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { formatTime12Hour } from '../../utils/timeFormat';
 
 export default function UpcomingPanel({ exams = [], tasks = [] }) {
   // 1. Prepare exams list
@@ -82,7 +83,7 @@ export default function UpcomingPanel({ exams = [], tasks = [] }) {
                     {item.time && (
                       <>
                         <span>•</span>
-                        <span>{item.time.substring(0, 5)}</span>
+                        <span>{formatTime12Hour(item.time)}</span>
                       </>
                     )}
                   </div>

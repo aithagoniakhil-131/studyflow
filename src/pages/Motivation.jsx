@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { repo } from '../services/repo';
 import { getMotivation } from '../services/motivationEngine';
 import { motivationCharacters } from '../data/motivationCharacters';
+import { sfx } from '../services/sfxEngine';
 
 import { Card, CardHeader, CardBody } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -100,13 +101,7 @@ export default function Motivation() {
     
     // Play UI click feedback sound if enabled
     if (settings?.sound_enabled) {
-      try {
-        const audio = new Audio('/sounds/timer-start.mp3');
-        audio.volume = settings.sound_volume !== undefined ? settings.sound_volume : 0.5;
-        audio.play().catch(err => console.warn('Audio play prevented', err));
-      } catch (err) {
-        console.error(err);
-      }
+      sfx.click(true, settings?.sound_volume);
     }
 
     setTimeout(() => {

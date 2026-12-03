@@ -327,12 +327,12 @@ export default function Habits() {
           </Button>
 
           <Button 
-            variant="primary" 
+            variant="rayse" 
             onClick={() => {
               setActiveHabit(null);
               setFormOpen(true);
             }}
-            className="bg-brand-purple hover:bg-brand-purple-hover shadow-lg shadow-brand-purple/20 flex items-center gap-1.5 font-semibold py-2 px-4 text-xs rounded-lg"
+            className="flex items-center gap-1.5 font-semibold py-2 px-4 text-xs rounded-xl"
           >
             <Plus className="w-4 h-4" />
             Add Habit
@@ -436,101 +436,103 @@ export default function Habits() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left Column: Weekly Grid Checklist */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Desktop Checklist grid */}
+            {/* Desktop Checklist grid (Rayse Routine Luminous Orb Matrix) */}
             <div className="hidden md:block">
-              <Card className="border border-border-card/40 bg-bg-card/40 overflow-hidden">
-                <div className="grid grid-cols-12 border-b border-border-card/20 bg-zinc-950/20 py-3 px-4 text-[10px] font-bold text-text-muted uppercase tracking-wider items-center text-center">
-                  <div className="col-span-5 text-left pl-2">Habit</div>
-                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => (
-                    <div key={i} className="col-span-1">{day}</div>
-                  ))}
+              <Card className="overflow-hidden p-0">
+                <div className="grid grid-cols-14 border-b border-white/[0.06] bg-white/[0.02] py-4 px-5 text-xs font-semibold text-zinc-400 uppercase tracking-wider items-center text-center">
+                  <div className="col-span-5 text-left pl-2">Routine</div>
+                  {weekDates.map((d, i) => {
+                    const isColToday = formatLocalDateString(d) === todayStr;
+                    return (
+                      <div key={i} className={`col-span-1 flex flex-col items-center leading-tight ${isColToday ? 'text-white' : 'text-zinc-500'}`}>
+                        <span>{d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</span>
+                        <span className={`mt-1 text-xs font-mono tabular-nums ${isColToday ? 'font-bold text-white' : ''}`}>
+                          {d.getDate()}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  <div className="col-span-1">Streak</div>
+                  <div className="col-span-1">Total</div>
                 </div>
 
-                <div className="divide-y divide-border-card/25">
+                <div className="divide-y divide-white/[0.05]">
                   {habits.map((habit) => {
                     const streak = calculateHabitStreak(habit, logs);
+                    const totalCompletions = logs.filter(l => l.habit_id === habit.id && l.completed).length;
                     
                     return (
                       <div 
                         key={habit.id}
-                        className={`grid grid-cols-12 py-3 px-4 items-center text-center hover:bg-zinc-900/10 transition-colors ${
-                          !habit.is_active ? 'opacity-55' : ''
+                        className={`grid grid-cols-14 py-3.5 px-4 items-center text-center hover:bg-white/[0.03] transition-colors group ${
+                          !habit.is_active ? 'opacity-50' : ''
                         }`}
                       >
                         {/* Title details name & shortcuts */}
-                        <div className="col-span-5 text-left flex items-center justify-between min-w-0 pr-4">
+                        <div className="col-span-5 text-left flex items-center justify-between min-w-0 pr-3">
                           <div className="min-w-0 leading-tight">
                             <span 
                               onClick={() => {
                                 setActiveHabit(habit);
                                 setDetailOpen(true);
                               }}
-                              className="font-semibold text-xs text-text-primary hover:text-brand-purple-hover transition-colors truncate block cursor-pointer"
+                              className="font-semibold text-sm text-white hover:text-zinc-200 transition-colors truncate block cursor-pointer"
                               title="View detailed statistics"
                             >
                               {habit.title}
                             </span>
-                            <div className="flex items-center gap-1.5 mt-1 text-[9px] text-text-muted uppercase tracking-wider font-bold">
+                            <div className="flex items-center gap-1.5 mt-1 text-xs text-zinc-500 uppercase tracking-wider font-medium">
                               <span>{habit.frequency_type}</span>
-                              {habit.is_active && streak > 0 && (
-                                <span className="text-orange-400 flex items-center">
-                                  🔥 {streak}
-                                </span>
-                              )}
                               {!habit.is_active && (
-                                <span className="bg-zinc-800 text-text-muted px-1.5 py-0.2 rounded font-normal text-[8px]">
+                                <span className="bg-white/[0.06] text-zinc-400 px-1.5 py-0.2 rounded font-normal text-[9px]">
                                   Paused
                                 </span>
                               )}
                             </div>
                           </div>
 
-                          {/* Controls edit / pause / delete hover actions */}
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                            {/* Detailed stats */}
+                          {/* Hover action icons */}
+                          <div className="flex items-center gap-1 flex-shrink-0 opacity-70 group-hover:opacity-100 transition-opacity">
                             <button
                               onClick={() => {
                                 setActiveHabit(habit);
                                 setDetailOpen(true);
                               }}
-                              className="p-1 rounded bg-zinc-900/40 border border-border-card/40 hover:border-brand-purple/40 text-text-muted hover:text-brand-purple cursor-pointer transition-all"
+                              className="p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.07] hover:border-white/25 text-zinc-400 hover:text-white cursor-pointer transition-all"
                               title="View logs analytics"
                             >
                               <Eye className="w-3 h-3" />
                             </button>
 
-                            {/* Pause trigger */}
                             <button
                               onClick={() => handleTogglePause(habit)}
-                              className={`p-1 rounded bg-zinc-900/40 border cursor-pointer transition-all ${
+                              className={`p-1.5 rounded-lg bg-white/[0.04] border cursor-pointer transition-all ${
                                 habit.is_active 
-                                  ? 'border-border-card/40 text-text-muted hover:border-orange-500/20 hover:text-orange-400'
-                                  : 'border-emerald-500/20 text-emerald-400 hover:bg-emerald-950/10'
+                                  ? 'border-white/[0.07] text-zinc-400 hover:text-amber-300'
+                                  : 'border-emerald-500/30 text-emerald-400'
                               }`}
                               title={habit.is_active ? 'Pause Habit' : 'Resume Habit'}
                             >
                               <ToggleLeft className={`w-3 h-3 ${!habit.is_active ? 'rotate-180 text-emerald-400' : ''}`} />
                             </button>
 
-                            {/* Edit */}
                             <button
                               onClick={() => {
                                 setActiveHabit(habit);
                                 setFormOpen(true);
                               }}
-                              className="p-1 rounded bg-zinc-900/40 border border-border-card/40 hover:border-cyan-500/40 text-text-muted hover:text-cyan-400 cursor-pointer transition-all"
+                              className="p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.07] hover:border-cyan-400/40 text-zinc-400 hover:text-cyan-300 cursor-pointer transition-all"
                               title="Edit habit settings"
                             >
                               <Edit3 className="w-3 h-3" />
                             </button>
 
-                            {/* Delete */}
                             <button
                               onClick={() => {
                                 setActiveHabit(habit);
                                 setDeleteOpen(true);
                               }}
-                              className="p-1 rounded bg-zinc-900/40 border border-border-card/40 hover:border-rose-500/40 text-text-muted hover:text-rose-400 cursor-pointer transition-all"
+                              className="p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.07] hover:border-rose-400/40 text-zinc-400 hover:text-rose-400 cursor-pointer transition-all"
                               title="Delete habit"
                             >
                               <Trash2 className="w-3 h-3" />
@@ -538,7 +540,7 @@ export default function Habits() {
                           </div>
                         </div>
 
-                        {/* Mon-Sun Cell buttons */}
+                        {/* Mon-Sun Luminous Circular Orb Buttons */}
                         {weekDates.map((dayDate, dayIdx) => {
                           const dateStr = formatLocalDateString(dayDate);
                           const isExpected = isHabitExpectedOnDate(habit, dateStr);
@@ -552,23 +554,40 @@ export default function Habits() {
                                 <button
                                   disabled={isFuture}
                                   onClick={() => handleToggleLog(habit.id, dateStr, isCompleted)}
-                                  className={`w-5 h-5 rounded flex items-center justify-center transition-all ${
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 ${
                                     isFuture 
-                                      ? 'opacity-40 border border-zinc-850 bg-zinc-950/40 cursor-not-allowed text-text-muted/20' 
+                                      ? 'opacity-25 border border-white/15 bg-transparent cursor-not-allowed' 
                                       : isCompleted 
-                                        ? 'bg-brand-purple border border-brand-purple text-bg-base cursor-pointer' 
-                                        : 'border border-border-card bg-zinc-950/20 hover:border-brand-purple/50 cursor-pointer'
+                                        ? 'bg-white border border-white text-zinc-950 shadow-[0_0_16px_rgba(255,255,255,0.45)] scale-105 cursor-pointer' 
+                                        : 'border-2 border-white/20 bg-white/[0.02] hover:border-white/60 hover:bg-white/[0.06] cursor-pointer'
                                   }`}
                                   aria-label={isFuture ? `Future expected habit on ${dateStr}` : `Toggle habit completion on ${dateStr}`}
                                 >
                                   {isCompleted && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                                 </button>
                               ) : (
-                                <span className="text-[10px] text-text-muted/20 font-bold select-none">-</span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-white/10 select-none" />
                               )}
                             </div>
                           );
                         })}
+
+                        {/* Streak Column */}
+                        <div className="col-span-1 flex items-center justify-center gap-1 text-xs font-semibold tabular-nums">
+                          {streak > 0 ? (
+                            <span className="text-amber-300 flex items-center gap-0.5">
+                              <Flame className="w-3.5 h-3.5 fill-amber-400/20" />
+                              {streak}
+                            </span>
+                          ) : (
+                            <span className="text-zinc-600">0</span>
+                          )}
+                        </div>
+
+                        {/* Total Column */}
+                        <div className="col-span-1 flex items-center justify-center text-xs font-semibold text-zinc-300 tabular-nums">
+                          {totalCompletions}
+                        </div>
                       </div>
                     );
                   })}

@@ -20,6 +20,7 @@ import {
   Play, Video, Link as LinkIcon, Trash2, 
   Edit3, Calendar, AlertTriangle, CheckCircle2, Clock
 } from 'lucide-react';
+import { formatDueDateTime, formatTime12Hour } from '../utils/timeFormat';
 
 export default function Tasks() {
   const { user } = useAuth();
@@ -499,7 +500,7 @@ export default function Tasks() {
                       {task.due_date && (
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5" />
-                          {task.due_date} {task.due_time ? `@ ${task.due_time}` : ''}
+                          <span>Due: {formatDueDateTime(task.due_date, task.due_time)}</span>
                         </span>
                       )}
 

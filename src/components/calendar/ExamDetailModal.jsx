@@ -1,21 +1,11 @@
 import React from 'react';
 import { X, Calendar, Clock, MapPin, ListChecks, FileText } from 'lucide-react';
+import { formatTime12Hour } from '../../utils/timeFormat';
 
 export default function ExamDetailModal({ isOpen, onClose, exam = null }) {
   if (!isOpen || !exam) return null;
 
-  const formatTime = (timeStr) => {
-    if (!timeStr) return '';
-    try {
-      const [h, m] = timeStr.split(':');
-      const hour = parseInt(h);
-      const ampm = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour % 12 || 12;
-      return `${displayHour}:${m} ${ampm}`;
-    } catch (e) {
-      return timeStr;
-    }
-  };
+  const formatTime = (timeStr) => formatTime12Hour(timeStr);
 
   const syllabus = exam.syllabus || [];
   const syllabusCompleted = exam.syllabus_completed || [];

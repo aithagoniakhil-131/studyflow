@@ -371,6 +371,72 @@ export const initLocalStorageDb = () => {
 
     localStorage.setItem(`${DB_PREFIX}initialized`, 'true');
   }
+
+  // Ensure notes and sticky_notes tables exist even for previously initialized sessions
+  if (localStorage.getItem(`${DB_PREFIX}notes`) === null) {
+    localStorage.setItem(`${DB_PREFIX}notes`, JSON.stringify([
+      {
+        id: 'note-01',
+        user_id: 'mock-user-id',
+        title: 'Linear Algebra — Eigenvalues & Spectral Theorem',
+        subject: 'Mathematics',
+        tags: ['midterm', 'proofs'],
+        pinned: true,
+        content: `# Eigenvalues & Diagonalization\n\nFor a square matrix $A \\in \\mathbb{R}^{n \\times n}$, scalar $\\lambda$ is an eigenvalue if:\n\n$$A\\mathbf{v} = \\lambda\\mathbf{v}, \\quad \\mathbf{v} \\neq \\mathbf{0}$$\n\n## Key Steps\n- Solve the characteristic polynomial $\\det(A - \\lambda I) = 0$\n- Find basis for each eigenspace $E_\\lambda = \\ker(A - \\lambda I)$\n- [x] Verify algebraic vs geometric multiplicity\n- [ ] Practice orthogonal diagonalization problems`,
+        created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+        updated_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        id: 'note-02',
+        user_id: 'mock-user-id',
+        title: 'DSA — Graph Traversal & Shortest Paths',
+        subject: 'Computer Science',
+        tags: ['dsa', 'algorithms'],
+        pinned: false,
+        content: `# Graph Algorithms Cheat Sheet\n\n## Complexity Summary\n- **BFS / DFS**: $O(V + E)$ time, $O(V)$ space\n- **Dijkstra (Min-Heap)**: $O((V + E) \\log V)$ for non-negative weights\n- **Bellman-Ford**: $O(VE)$, detects negative cycles\n\n> Remember to check for disconnected components in DFS forest problems.`,
+        created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        updated_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()
+      }
+    ]));
+  }
+
+  if (localStorage.getItem(`${DB_PREFIX}sticky_notes`) === null) {
+    localStorage.setItem(`${DB_PREFIX}sticky_notes`, JSON.stringify([
+      {
+        id: 'sticky-01',
+        user_id: 'mock-user-id',
+        title: 'Midterm Checklist',
+        content: '• Review Stacks & Queues\n• Solve 3 Tree DP problems\n• Pack scientific calculator',
+        color: 'amber',
+        subject: 'Computer Science',
+        pinned: true,
+        created_at: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
+        updated_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        id: 'sticky-02',
+        user_id: 'mock-user-id',
+        title: 'Formula Quick Pin',
+        content: 'Bayes Theorem:\nP(A|B) = P(B|A) * P(A) / P(B)\n\nVariance: E[X²] - (E[X])²',
+        color: 'indigo',
+        subject: 'Mathematics',
+        pinned: true,
+        created_at: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(),
+        updated_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        id: 'sticky-03',
+        user_id: 'mock-user-id',
+        title: 'Deep Work Rule',
+        content: 'Phone in another room before starting a 50m focus block. Hydrate every break.',
+        color: 'emerald',
+        subject: 'General',
+        pinned: false,
+        created_at: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+        updated_at: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString()
+      }
+    ]));
+  }
 };
 
 // Date helpers
@@ -926,6 +992,86 @@ export const localStorageDb = {
     delete: async (id) => {
       const list = getTable('notifications');
       setTable('notifications', list.filter(n => n.id !== id));
+      return true;
+    }
+  },
+
+  // Rich Study Notes
+  notes: {
+    list: async (userId) => {
+      return getTable('notes')
+        .filter(n => n.user_id === userId)
+        .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || new Date(b.updated_at) - new Date(a.updated_at));
+    },
+    create: async (userId, data) => {
+      const list = getTable('notes');
+      const now = new Date().toISOString();
+      const newNote = {
+        id: crypto.randomUUID(),
+        user_id: userId,
+        title: data.title || 'Untitled Note',
+        subject: data.subject || 'General',
+        tags: Array.isArray(data.tags) ? data.tags : [],
+        pinned: !!data.pinned,
+        content: data.content || '',
+        created_at: now,
+        updated_at: now
+      };
+      list.unshift(newNote);
+      setTable('notes', list);
+      return newNote;
+    },
+    update: async (id, data) => {
+      const list = getTable('notes');
+      const index = list.findIndex(n => n.id === id);
+      if (index === -1) return null;
+      list[index] = { ...list[index], ...data, updated_at: new Date().toISOString() };
+      setTable('notes', list);
+      return list[index];
+    },
+    delete: async (id) => {
+      const list = getTable('notes');
+      setTable('notes', list.filter(n => n.id !== id));
+      return true;
+    }
+  },
+
+  // Sticky Notes
+  stickyNotes: {
+    list: async (userId) => {
+      return getTable('sticky_notes')
+        .filter(s => s.user_id === userId)
+        .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || new Date(b.updated_at) - new Date(a.updated_at));
+    },
+    create: async (userId, data) => {
+      const list = getTable('sticky_notes');
+      const now = new Date().toISOString();
+      const newSticky = {
+        id: crypto.randomUUID(),
+        user_id: userId,
+        title: data.title || 'Quick Note',
+        content: data.content || '',
+        color: data.color || 'amber',
+        subject: data.subject || 'General',
+        pinned: !!data.pinned,
+        created_at: now,
+        updated_at: now
+      };
+      list.unshift(newSticky);
+      setTable('sticky_notes', list);
+      return newSticky;
+    },
+    update: async (id, data) => {
+      const list = getTable('sticky_notes');
+      const index = list.findIndex(s => s.id === id);
+      if (index === -1) return null;
+      list[index] = { ...list[index], ...data, updated_at: new Date().toISOString() };
+      setTable('sticky_notes', list);
+      return list[index];
+    },
+    delete: async (id) => {
+      const list = getTable('sticky_notes');
+      setTable('sticky_notes', list.filter(s => s.id !== id));
       return true;
     }
   }

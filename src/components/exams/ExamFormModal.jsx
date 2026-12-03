@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '../ui/Button';
 import { X } from 'lucide-react';
+import TimePicker12 from '../ui/TimePicker12';
 
 export default function ExamFormModal({ isOpen, onClose, onSave, exam = null }) {
   const isEditing = !!exam;
@@ -180,12 +181,11 @@ export default function ExamFormModal({ isOpen, onClose, onSave, exam = null }) 
             </div>
             
             <div className="space-y-1">
-              <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Time</label>
-              <input
-                type="time"
+              <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Exam Time</label>
+              <TimePicker12
                 value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="w-full bg-zinc-900/60 border border-border-card/80 rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-brand-purple font-sans"
+                onChange={setTime}
+                ariaLabel="Exam Time"
               />
             </div>
           </div>

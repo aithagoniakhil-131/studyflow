@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '../ui/Button';
 import { X } from 'lucide-react';
 import { TASK_CATEGORIES } from '../../services/taskService';
+import TimePicker12 from '../ui/TimePicker12';
 
 export default function TaskFormModal({ isOpen, onClose, onSave, task = null }) {
   const isEditing = !!task;
@@ -274,11 +275,10 @@ export default function TaskFormModal({ isOpen, onClose, onSave, task = null }) 
             
             <div className="space-y-1">
               <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Due Time</label>
-              <input
-                type="time"
+              <TimePicker12
                 value={dueTime}
-                onChange={(e) => setDueTime(e.target.value)}
-                className="w-full bg-zinc-900/60 border border-border-card/80 rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-brand-purple font-sans"
+                onChange={setDueTime}
+                ariaLabel="Task Due Time"
               />
             </div>
           </div>

@@ -168,3 +168,105 @@ export const evaluateStreakMilestones = async (userId, currentStreak) => {
     }
   }
 };
+
+// Scholar Rank Tiers for Gaming Psychology Progression
+export const getRankFromLevel = (level = 1) => {
+  if (level >= 9) {
+    return {
+      title: 'Grandmaster',
+      tierColor: 'text-amber-300',
+      badgeCls: 'bg-amber-400/15 text-amber-300 border-amber-400/35',
+      art: '/assets/motivation/characters/competitive-ranker.png',
+      nextRank: 'Max Rank'
+    };
+  }
+  if (level >= 7) {
+    return {
+      title: 'Vanguard',
+      tierColor: 'text-rose-300',
+      badgeCls: 'bg-rose-400/15 text-rose-300 border-rose-400/35',
+      art: '/assets/motivation/characters/exam-strategist.png',
+      nextRank: 'Grandmaster (Lv 9)'
+    };
+  }
+  if (level >= 5) {
+    return {
+      title: 'Tactician',
+      tierColor: 'text-sky-300',
+      badgeCls: 'bg-sky-400/15 text-sky-300 border-sky-400/35',
+      art: '/assets/motivation/characters/coding-specialist.png',
+      nextRank: 'Vanguard (Lv 7)'
+    };
+  }
+  if (level >= 3) {
+    return {
+      title: 'Apprentice',
+      tierColor: 'text-emerald-300',
+      badgeCls: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/35',
+      art: '/assets/motivation/characters/consistency-master.png',
+      nextRank: 'Tactician (Lv 5)'
+    };
+  }
+  return {
+    title: 'Initiate',
+    tierColor: 'text-indigo-300',
+    badgeCls: 'bg-indigo-400/15 text-indigo-300 border-indigo-400/35',
+    art: '/assets/motivation/characters/calm-high-achiever.png',
+    nextRank: 'Apprentice (Lv 3)'
+  };
+};
+
+// Compute Daily Quests progress and claim state
+export const getDailyQuests = ({ userId, tasks = [], habitLogs = [], studySessions = [] }) => {
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  const todayCompletedTasks = tasks.filter(
+    t => t.status === 'completed' && ((t.completed_at && t.completed_at.startsWith(todayStr)) || t.due_date === todayStr)
+  ).length;
+
+  const todayHabitsDone = habitLogs.filter(l => l.date === todayStr && l.completed).length;
+
+  const todayFocusSessions = studySessions.filter(
+    s => s.session_type === 'focus' && s.started_at && s.started_at.startsWith(todayStr) && (s.duration_seconds || 0) >= 60
+  ).length;
+
+  const definitions = [
+    {
+      id: 'quest_tasks',
+      title: 'Momentum Starter',
+      description: 'Complete 2 study tasks today',
+      current: Math.min(2, todayCompletedTasks),
+      target: 2,
+      xp: 30
+    },
+    {
+      id: 'quest_habit',
+      title: 'Daily Ritual',
+      description: 'Check off 1 routine habit today',
+      current: Math.min(1, todayHabitsDone),
+      target: 1,
+      xp: 25
+    },
+    {
+      id: 'quest_focus',
+      title: 'Deep Focus Block',
+      description: 'Log 1 focus session today',
+      current: Math.min(1, todayFocusSessions),
+      target: 1,
+      xp: 35
+    }
+  ];
+
+  return definitions.map(q => {
+    const eventKey = `${q.id}_${todayStr}`;
+    const claimed = !!(userId && localStorage.getItem(`studyflow_xp_awarded_${userId}_${eventKey}`));
+    const completed = q.current >= q.target;
+    return {
+      ...q,
+      eventKey,
+      completed,
+      claimed,
+      pct: Math.round((q.current / q.target) * 100)
+    };
+  });
+};

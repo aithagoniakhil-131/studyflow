@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePomodoro } from '../context/PomodoroContext';
 import { useToast } from '../context/ToastContext';
@@ -13,18 +14,21 @@ import { Button } from '../components/ui/Button';
 import { Skeleton } from '../components/ui/Skeleton';
 import WeeklySummary from '../components/planner/WeeklySummary';
 import DayColumn from '../components/planner/DayColumn';
+import TimeBlockGrid from '../components/planner/TimeBlockGrid';
 import TaskFormModal from '../components/tasks/TaskFormModal';
 import DeleteConfirmModal from '../components/tasks/DeleteConfirmModal';
 
 import { 
-  ChevronLeft, ChevronRight, Calendar, AlertTriangle, 
-  Check, Play, Edit3, Trash2, ShieldAlert
+  ChevronLeft, ChevronRight, 
+  Check, ShieldAlert, LayoutGrid, Clock
 } from 'lucide-react';
 
 export default function Planner() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const toast = useToast();
   const { startTimer, triggerTaskSound } = usePomodoro();
+  const [viewMode, setViewMode] = useState('board'); // 'board' | 'timegrid'
 
   // Active Week Date State (Reference Date: Monday of the week being viewed)
   const [referenceMonday, setReferenceMonday] = useState(() => {
@@ -256,9 +260,34 @@ export default function Planner() {
           <p className="text-xs text-text-muted mt-1 leading-none">Map out your study schedule and balance daily academic workloads.</p>
         </div>
 
-        {/* Date Selector Row */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="flex items-center rounded-lg border border-border-card bg-zinc-900/30 overflow-hidden">
+        {/* Date Selector Row & View Toggle */}
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <button
+              onClick={() => setViewMode('board')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === 'board'
+                  ? 'bg-white/[0.12] text-white border border-white/[0.12]'
+                  : 'text-zinc-400 hover:text-white border border-transparent'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Board
+            </button>
+            <button
+              onClick={() => setViewMode('timegrid')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === 'timegrid'
+                  ? 'bg-white/[0.12] text-white border border-white/[0.12]'
+                  : 'text-zinc-400 hover:text-white border border-transparent'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              Time Grid
+            </button>
+          </div>
+
+          <div className="flex items-center rounded-xl border border-white/[0.08] bg-white/[0.04] overflow-hidden">
             <button
               onClick={handlePreviousWeek}
               className="p-2.5 hover:bg-zinc-800 text-text-muted hover:text-text-primary transition-colors cursor-pointer"
@@ -363,46 +392,84 @@ export default function Planner() {
         </div>
       </div>
 
-      {/* Desktop Column Grid View */}
-      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4 items-start">
-        {weekDates.map((dayDate) => {
-          const dateStr = formatDateString(dayDate);
-          const isToday = formatDateString(new Date()) === dateStr;
-          const dayTasks = tasks.filter(t => t.due_date === dateStr);
-          const dayExams = exams.filter(e => e.date === dateStr);
+      {/* Desktop Column Grid View or Rayse Time-Block Grid */}
+      {viewMode === 'timegrid' ? (
+        <div className="hidden md:block">
+          <TimeBlockGrid
+            weekDates={weekDates}
+            tasks={tasks}
+            exams={exams}
+            onToggleComplete={handleToggleComplete}
+            onEditTask={(task) => {
+              setActiveTask(task);
+              setFormOpen(true);
+            }}
+            onStartFocus={(task) => {
+              startTimer(task.id, task.subject);
+              toast.success(`Focus timer started for: ${task.title}`);
+              navigate('/focus');
+            }}
+            onAddTask={(date) => {
+              setPrefilledDate(date);
+              setActiveTask(null);
+              setFormOpen(true);
+            }}
+            onScheduleToday={async (task) => {
+              try {
+                await taskService.update(task.id, {
+                  due_date: formatDateString(new Date()),
+                  due_time: '09:00'
+                });
+                toast.success('Scheduled for Today at 09:00');
+                await loadPlannerData();
+              } catch (err) {
+                console.error(err);
+                toast.error('Failed to schedule task.');
+              }
+            }}
+          />
+        </div>
+      ) : (
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4 items-start">
+          {weekDates.map((dayDate) => {
+            const dateStr = formatDateString(dayDate);
+            const isToday = formatDateString(new Date()) === dateStr;
+            const dayTasks = tasks.filter(t => t.due_date === dateStr);
+            const dayExams = exams.filter(e => e.date === dateStr);
 
-          return (
-            <DayColumn 
-              key={dateStr}
-              dayDate={dayDate}
-              isToday={isToday}
-              tasks={dayTasks}
-              exams={dayExams}
-              weekDays={weekDates}
-              onToggleComplete={handleToggleComplete}
-              onStartFocus={(task) => {
-                startTimer(task.id, task.subject);
-                toast.success(`Focus timer started for: ${task.title}`);
-                navigate('/focus');
-              }}
-              onEditTask={(task) => {
-                setActiveTask(task);
-                setFormOpen(true);
-              }}
-              onDeleteTask={(task) => {
-                setActiveTask(task);
-                setDeleteOpen(true);
-              }}
-              onMoveTask={handleMoveTask}
-              onAddTask={(date) => {
-                setPrefilledDate(date);
-                setActiveTask(null);
-                setFormOpen(true);
-              }}
-            />
-          );
-        })}
-      </div>
+            return (
+              <DayColumn 
+                key={dateStr}
+                dayDate={dayDate}
+                isToday={isToday}
+                tasks={dayTasks}
+                exams={dayExams}
+                weekDays={weekDates}
+                onToggleComplete={handleToggleComplete}
+                onStartFocus={(task) => {
+                  startTimer(task.id, task.subject);
+                  toast.success(`Focus timer started for: ${task.title}`);
+                  navigate('/focus');
+                }}
+                onEditTask={(task) => {
+                  setActiveTask(task);
+                  setFormOpen(true);
+                }}
+                onDeleteTask={(task) => {
+                  setActiveTask(task);
+                  setDeleteOpen(true);
+                }}
+                onMoveTask={handleMoveTask}
+                onAddTask={(date) => {
+                  setPrefilledDate(date);
+                  setActiveTask(null);
+                  setFormOpen(true);
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {/* Mobile Focused Day Column View */}
       <div className="block md:hidden">

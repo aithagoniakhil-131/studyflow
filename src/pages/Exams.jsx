@@ -19,6 +19,7 @@ import {
   Trash2, Edit3, Search, AlertCircle, CheckCircle2, ChevronDown, 
   ChevronUp, Check, Play, BookOpen, AlertTriangle, Link as LinkIcon 
 } from 'lucide-react';
+import { formatTime12Hour } from '../utils/timeFormat';
 
 export default function Exams() {
   const { user } = useAuth();
@@ -220,18 +221,7 @@ export default function Exams() {
     };
   };
 
-  const formatTimeDisplay = (timeStr) => {
-    if (!timeStr) return '';
-    try {
-      const [h, m] = timeStr.split(':');
-      const hour = parseInt(h);
-      const ampm = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour % 12 || 12;
-      return `${displayHour}:${m} ${ampm}`;
-    } catch (e) {
-      return timeStr;
-    }
-  };
+  const formatTimeDisplay = (timeStr) => formatTime12Hour(timeStr);
 
   if (loading) {
     return (

@@ -22,6 +22,7 @@ import {
   Search, SlidersHorizontal, Check, Play, Edit3, Trash2,
   FileText, Clock, AlertCircle, Plus, Info, LayoutGrid, List
 } from 'lucide-react';
+import { formatTime12Hour } from '../utils/timeFormat';
 
 export default function Calendar() {
   const { user } = useAuth();
@@ -290,18 +291,7 @@ export default function Calendar() {
   const agendaGroups = getGroupedAgendaEvents();
   const agendaDates = Object.keys(agendaGroups).sort();
 
-  const formatHeaderTime = (timeStr) => {
-    if (!timeStr) return '';
-    try {
-      const [h, m] = timeStr.split(':');
-      const hour = parseInt(h);
-      const ampm = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour % 12 || 12;
-      return `${displayHour}:${m} ${ampm}`;
-    } catch (e) {
-      return timeStr;
-    }
-  };
+  const formatHeaderTime = (timeStr) => formatTime12Hour(timeStr);
 
   if (loading) {
     return (

@@ -15,6 +15,7 @@ import {
   ArrowLeft, CheckCircle2, Clock, Calendar, Tag, Shield, 
   Play, BookOpen, Trash2, Edit3, ChevronUp, ChevronDown, Check, Plus, AlertCircle, Bot
 } from 'lucide-react';
+import { formatTime12Hour, formatDueDateTime } from '../utils/timeFormat';
 
 export default function TaskDetails() {
   const { id } = useParams();
@@ -284,7 +285,7 @@ export default function TaskDetails() {
         <div className="flex flex-wrap items-center gap-2.5 text-xs text-text-muted">
           <div className="flex items-center gap-1">
             <Calendar className="w-4 h-4 text-text-muted/60" />
-            <span>Due {task.due_date} {task.due_time && `at ${task.due_time}`}</span>
+            <span>Due {formatDueDateTime(task.due_date, task.due_time)}</span>
           </div>
 
           <div className="flex items-center gap-1">

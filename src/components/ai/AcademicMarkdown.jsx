@@ -131,7 +131,7 @@ export default function AcademicMarkdown({ content = '' }) {
     const blocks = parseBlocks(textContent);
 
     return (
-      <div className="space-y-3.5 text-xs leading-relaxed text-text-primary">
+      <div className="space-y-4 text-sm sm:text-[0.95rem] leading-7 text-text-primary">
         {blocks.map((block, idx) => {
           if (block.type === 'code') {
             return <CodeBlock key={idx} language={block.language} code={block.code} />;
@@ -140,7 +140,7 @@ export default function AcademicMarkdown({ content = '' }) {
             return (
               <div
                 key={idx}
-                className="my-3 py-3 px-4 bg-zinc-900/90 border border-brand-purple/30 rounded-xl flex items-center justify-center overflow-x-auto text-sm text-text-primary shadow-inner"
+                className="my-3.5 py-4 px-5 bg-white/[0.04] border border-white/[0.1] rounded-xl flex items-center justify-center overflow-x-auto text-base sm:text-lg text-text-primary shadow-inner"
               >
                 {renderMath(block.math, true)}
               </div>
@@ -152,7 +152,7 @@ export default function AcademicMarkdown({ content = '' }) {
     );
   } catch (err) {
     console.error('AcademicMarkdown parser error:', err);
-    return <p className="whitespace-pre-wrap font-sans text-xs text-text-primary">{textContent}</p>;
+    return <p className="whitespace-pre-wrap font-sans text-sm text-text-primary">{textContent}</p>;
   }
 }
 
@@ -183,7 +183,7 @@ function CodeBlock({ language = 'code', code = '' }) {
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <div className="p-4 overflow-x-auto font-mono text-[11.5px] leading-relaxed text-emerald-300">
+      <div className="p-4 overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed text-emerald-300">
         <pre>{code}</pre>
       </div>
     </div>
@@ -279,7 +279,7 @@ function FormattedParagraph({ text = '', renderMath }) {
           }
 
           return (
-            <div key={idx} className={`pt-2.5 pb-1 flex items-center gap-2 border-b ${headerClass} px-3 py-1.5 rounded-xl font-extrabold text-xs tracking-wide`}>
+            <div key={idx} className={`pt-2.5 pb-1 flex items-center gap-2 border-b ${headerClass} px-3.5 py-2 rounded-xl font-extrabold text-sm tracking-wide`}>
               {icon}
               <span>{headerText}</span>
             </div>

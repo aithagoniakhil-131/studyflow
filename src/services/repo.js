@@ -31,5 +31,7 @@ export const repo = {
   studySessions: driver.studySessions,
   semesterGoals: driver.semesterGoals,
   achievements: driver.achievements,
-  notifications: driver.notifications
+  notifications: driver.notifications,
+  notes: driver.notes,
+  stickyNotes: driver.stickyNotes
 };

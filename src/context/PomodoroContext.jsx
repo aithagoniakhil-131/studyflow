@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { repo } from '../services/repo';
 import { awardXP, evaluateAchievements } from '../services/gamificationEngine';
+import { sfx } from '../services/sfxEngine';
 
 const PomodoroContext = createContext();
 
@@ -80,23 +81,16 @@ export const PomodoroProvider = ({ children }) => {
     }
   }, [timerState, user]);
 
-  // Set up timer sound player
+  // Set up Web Audio dopamine sound player
   const playSound = (soundType) => {
-    if (!settings.sound_enabled) return;
-    
-    try {
-      if (!audioRef.current) {
-        audioRef.current = new Audio();
-      }
-      audioRef.current.src = `/sounds/${soundType}.mp3`;
-      audioRef.current.volume = settings.sound_volume !== undefined ? settings.sound_volume : 0.5;
-      audioRef.current.play().catch(err => {
-        // Safe fallback for browser autoplay policies
-        console.warn('Autoplay audio prevented by browser policies:', err);
-      });
-    } catch (err) {
-      console.error('Audio playback error:', err);
-    }
+    if (!settings?.sound_enabled) return;
+    const vol = settings?.sound_volume !== undefined ? settings.sound_volume : 0.5;
+
+    if (soundType === 'timer-complete') sfx.timerComplete(true, vol);
+    else if (soundType === 'timer-start') sfx.timerStart(true, vol);
+    else if (soundType === 'task-complete') sfx.taskComplete(1, true, vol);
+    else if (soundType === 'achievement') sfx.questClaim(true, vol);
+    else sfx.click(true, vol);
   };
 
   // Timer Tick Calculation Loop

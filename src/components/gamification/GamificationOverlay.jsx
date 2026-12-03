@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSettings } from '../../context/SettingsContext';
-import { Zap, Trophy, Sparkles, X } from 'lucide-react';
+import { sfx } from '../../services/sfxEngine';
+import { Zap, Trophy, X, Flame } from 'lucide-react';
 
 export default function GamificationOverlay() {
   const { settings } = useSettings();
@@ -12,15 +13,12 @@ export default function GamificationOverlay() {
       const { amount, leveledUp, newLevel } = event.detail || {};
       if (!amount) return;
 
-      // Play audio feedback if sounds enabled
-      if (settings?.sound_enabled) {
-        try {
-          const soundFile = leveledUp ? '/sounds/timer-complete.mp3' : '/sounds/timer-start.mp3';
-          const audio = new Audio(soundFile);
-          audio.volume = settings.sound_volume !== undefined ? settings.sound_volume : 0.5;
-          audio.play().catch(() => {});
-        } catch (e) {
-          // ignore audio catch
+      // Play crisp Web Audio dopamine SFX if sounds enabled
+      if (settings?.sound_enabled !== false) {
+        if (leveledUp) {
+          sfx.levelUp(true, settings?.sound_volume);
+        } else {
+          sfx.xp(true, settings?.sound_volume);
         }
       }
 

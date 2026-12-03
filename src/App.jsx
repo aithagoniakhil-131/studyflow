@@ -31,6 +31,8 @@ import Focus from './pages/Focus';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import AIAssistant from './pages/AIAssistant';
+import Notes from './pages/Notes';
+import AIPulse from './pages/AIPulse';
 
 // Layout wrapper for authenticated dashboard pages
 function DashboardLayout() {
@@ -79,9 +81,11 @@ function App() {
                   <Route path="/planner" element={<Planner />} />
                   <Route path="/calendar" element={<Calendar />} />
                   <Route path="/habits" element={<Habits />} />
+                  <Route path="/notes" element={<Notes />} />
                   <Route path="/exams" element={<Exams />} />
                   <Route path="/resources" element={<Resources />} />
                   <Route path="/analytics" element={<Analytics />} />
+                  <Route path="/ai-updates" element={<AIPulse />} />
                   <Route path="/motivation" element={<Motivation />} />
                   <Route path="/focus" element={<Focus />} />
                   <Route path="/profile" element={<Profile />} />

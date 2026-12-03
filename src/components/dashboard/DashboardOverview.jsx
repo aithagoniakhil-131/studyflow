@@ -13,51 +13,69 @@ export default function DashboardOverview({
     {
       label: 'Daily Progress',
       value: `${progressPct}%`,
-      icon: <Target className="w-4 h-4 text-brand-purple" />,
-      colorClass: 'text-brand-purple-hover'
+      pct: Math.min(100, progressPct),
+      barColor: 'bg-white',
+      icon: <Target className="w-4 h-4 text-zinc-300" />,
+      sub: 'Today completion'
     },
     {
-      label: 'Tasks Completed',
+      label: 'Tasks Done',
       value: tasksCount,
-      icon: <CheckSquare className="w-4 h-4 text-cyan-400" />,
-      colorClass: 'text-cyan-400'
+      pct: Math.min(100, progressPct),
+      barColor: 'bg-sky-400',
+      icon: <CheckSquare className="w-4 h-4 text-sky-400" />,
+      sub: 'Scheduled today'
     },
     {
-      label: 'Study Time',
+      label: 'Focus Time',
       value: studyTimeStr,
+      pct: studyTimeStr !== '0m' ? 75 : 8,
+      barColor: 'bg-emerald-400',
       icon: <Timer className="w-4 h-4 text-emerald-400" />,
-      colorClass: 'text-emerald-400'
+      sub: 'Logged today'
     },
     {
-      label: 'Current Streak',
-      value: `${streakDays} Days`,
-      icon: <Flame className="w-4 h-4 text-amber-500 fill-amber-500/20" />,
-      colorClass: 'text-amber-500'
+      label: 'Streak',
+      value: `${streakDays}d`,
+      pct: Math.min(100, streakDays * 10),
+      barColor: 'bg-amber-400',
+      icon: <Flame className="w-4 h-4 text-amber-400" />,
+      sub: 'Active days'
     },
     {
       label: 'Academic Term',
       value: semesterStr,
-      icon: <GraduationCap className="w-4 h-4 text-blue-400" />,
-      colorClass: 'text-blue-400'
+      pct: 100,
+      barColor: 'bg-indigo-400',
+      icon: <GraduationCap className="w-4 h-4 text-indigo-400" />,
+      sub: 'Current term'
     }
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
       {cards.map((card, idx) => (
-        <Card 
-          key={card.label} 
-          className={`border border-border-card/40 bg-zinc-950/60 rounded-2xl shadow-sm ${
-            idx === 4 ? 'col-span-2 sm:col-span-1' : ''
-          }`}
+        <Card
+          key={card.label}
+          className={`p-0 overflow-hidden ${idx === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
         >
-          <CardBody className="p-3 sm:p-4 flex flex-col justify-between h-20 sm:h-24 text-left">
-            <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-bold text-text-muted uppercase tracking-wider">
+          <CardBody className="p-4 sm:p-5 flex flex-col justify-between h-[112px] text-left">
+            <div className="flex items-center justify-between text-xs font-semibold text-zinc-400 uppercase tracking-[0.08em]">
               <span className="truncate pr-1">{card.label}</span>
               {card.icon}
             </div>
-            <div className={`text-base sm:text-xl md:text-2xl font-black tracking-tight font-display ${card.colorClass}`}>
+
+            <div className="text-2xl sm:text-[1.65rem] font-bold tracking-tight font-display text-white tabular-nums">
               {card.value}
+            </div>
+
+            <div className="space-y-1">
+              <div className="w-full h-1 bg-white/[0.06] rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${card.barColor}`}
+                  style={{ width: `${Math.max(4, card.pct)}%` }}
+                />
+              </div>
             </div>
           </CardBody>
         </Card>
