@@ -155,11 +155,21 @@ export default function MobileAppDownloadModal({ isOpen, onClose, deferredPrompt
             </div>
 
             {!checking && !releaseInfo?.available && (
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                {releaseInfo?.configured
-                  ? `Upload your APK as "${mobileReleaseService.defaultFileName}" to the public Supabase Storage bucket "${mobileReleaseService.bucket}" and this button downloads it immediately.`
-                  : 'Running in offline LocalStorage mode. Connect Supabase credentials and upload the APK to enable cloud APK downloads.'}
-              </p>
+              <div className="space-y-2">
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  {releaseInfo?.configured
+                    ? `Upload your APK as "${mobileReleaseService.defaultFileName}" to Supabase Storage → "${mobileReleaseService.bucket}", or grab the latest automated build from GitHub Releases:`
+                    : 'Running in offline LocalStorage mode. Connect Supabase credentials and upload the APK to enable cloud APK downloads.'}
+                </p>
+                <a
+                  href="https://github.com/aithagoniakhil-131/studyflow/releases/download/mobile-latest/studyflow-mobile.apk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200 hover:underline"
+                >
+                  Download latest studyflow-mobile.apk from GitHub Releases <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             )}
 
             <div className="flex flex-wrap gap-2.5">
