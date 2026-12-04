@@ -1,3 +1,7 @@
+# Built mobile binaries
+*.apk
+*.aab
+
 # Logs
 logs
 *.log
