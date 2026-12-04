@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { isNativeApp } from '../../utils/platform';
 import { 
   CalendarDays, CalendarRange, FileText, Library, 
   BarChart3, Compass, Bot, Settings, Volume2, VolumeX, 
@@ -112,9 +113,9 @@ export default function MobileMoreSheet({
           })}
         </div>
 
-        {/* Footer Actions: Download Mobile App + Reminders + Sound + Logout */}
+        {/* Footer Actions: Download Mobile App (Web only) + Reminders + Sound + Logout */}
         <div className="space-y-2.5 pt-3 border-t border-white/[0.08]">
-          {onOpenDownloadModal && (
+          {onOpenDownloadModal && !isNativeApp() && (
             <button
               onClick={() => {
                 onClose();

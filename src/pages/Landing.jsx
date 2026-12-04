@@ -1,10 +1,24 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { isNativeApp } from '../utils/platform';
 import LandingNavbar from '../components/landing/LandingNavbar';
 import HeroSection from '../components/landing/HeroSection';
 import FeatureSection from '../components/landing/FeatureSection';
 import LandingFooter from '../components/landing/LandingFooter';
 
 export default function Landing() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isNativeApp() && !loading) {
+      navigate(user ? '/dashboard' : '/login', { replace: true });
+    }
+  }, [user, loading, navigate]);
+
+  if (isNativeApp()) return null;
+
   return (
     <div className="min-h-screen bg-bg-base text-text-primary flex flex-col overflow-x-hidden font-sans">
       {/* Background glow graphics mapping to cinematic dark styles */}

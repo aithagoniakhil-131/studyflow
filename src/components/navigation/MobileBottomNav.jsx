@@ -30,15 +30,15 @@ export default function MobileBottomNav({ onOpenMore }) {
                 className="flex flex-col items-center justify-center -mt-5 group"
                 aria-label="Focus Mode Timer"
               >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 transform active:scale-90 ${
+                <div className={`w-13 h-13 rounded-full flex items-center justify-center transition-all duration-300 transform active:scale-90 ${
                   isActive 
                     ? 'bg-brand-purple text-white ring-4 ring-brand-purple/30 shadow-lg shadow-brand-purple/50 scale-105' 
                     : 'bg-gradient-to-tr from-brand-purple to-purple-500 text-white shadow-md shadow-brand-purple/35'
                 }`}>
-                  <Icon className="w-6 h-6 animate-pulse motion-reduce:animate-none" />
+                  <Icon className="w-6 h-6" />
                 </div>
-                <span className={`text-[10px] font-extrabold tracking-tight mt-1 uppercase ${
-                  isActive ? 'text-brand-purple-hover' : 'text-text-muted'
+                <span className={`text-[11px] font-extrabold tracking-tight mt-1 uppercase ${
+                  isActive ? 'text-brand-purple-hover' : 'text-zinc-300'
                 }`}>
                   {item.name}
                 </span>
@@ -50,14 +50,14 @@ export default function MobileBottomNav({ onOpenMore }) {
             <NavLink
               key={item.name}
               to={item.path}
-              className={`flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-xl transition-all duration-200 active:scale-95 ${
+              className={`flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2 rounded-xl transition-all duration-200 active:scale-95 ${
                 isActive 
-                  ? 'text-brand-purple-hover font-bold' 
-                  : 'text-text-muted hover:text-text-primary font-medium'
+                  ? 'text-white font-bold' 
+                  : 'text-zinc-400 hover:text-white font-medium'
               }`}
             >
-              <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110' : ''}`} />
-              <span className="text-[10px] tracking-tight mt-1">{item.name}</span>
+              <Icon className={`w-5.5 h-5.5 transition-transform ${isActive ? 'scale-110 text-brand-purple-hover' : ''}`} />
+              <span className="text-[11px] tracking-tight mt-1">{item.name}</span>
             </NavLink>
           );
         })}
@@ -65,11 +65,11 @@ export default function MobileBottomNav({ onOpenMore }) {
         {/* More Button */}
         <button
           onClick={onOpenMore}
-          className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-xl text-text-muted hover:text-text-primary transition-all duration-200 active:scale-95 cursor-pointer"
+          className="flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2 rounded-xl text-zinc-400 hover:text-white transition-all duration-200 active:scale-95 cursor-pointer"
           aria-label="Open More Menu"
         >
-          <MoreHorizontal className="w-5 h-5" />
-          <span className="text-[10px] font-medium tracking-tight mt-1">More</span>
+          <MoreHorizontal className="w-5.5 h-5.5" />
+          <span className="text-[11px] font-medium tracking-tight mt-1">More</span>
         </button>
       </div>
     </nav>

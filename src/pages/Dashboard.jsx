@@ -19,6 +19,7 @@ import RayseBentoHeader from '../components/dashboard/RayseBentoHeader';
 import SubjectRingCard from '../components/dashboard/SubjectRingCard';
 import PinnedStickiesCard from '../components/dashboard/PinnedStickiesCard';
 import GamificationQuestHub from '../components/dashboard/GamificationQuestHub';
+import MobileCoolHome from '../components/dashboard/MobileCoolHome';
 import { Skeleton } from '../components/ui/Skeleton';
 import { getLevelFromXP } from '../services/gamificationEngine';
 
@@ -275,25 +276,41 @@ export default function Dashboard() {
   const levelInfo = getLevelFromXP(profile?.xp || 0);
 
   return (
-    <div className="space-y-6">
-      {/* Rayse Top Bento Hero: Live Digital Clock / Focus Hub + Next Exam Spotlight */}
-      <RayseBentoHeader
-        studyTimeStr={studyTimeText}
-        streak={streak}
-        levelInfo={levelInfo}
-        upcomingExams={upcomingExamsList}
-        semesterGoals={semesterGoals}
-        tasks={tasks}
-      />
+    <div className="space-y-5 md:space-y-6">
+      {/* Desktop Top Bento Hero & Overview (>= md) */}
+      <div className="hidden md:block space-y-6">
+        <RayseBentoHeader
+          studyTimeStr={studyTimeText}
+          streak={streak}
+          levelInfo={levelInfo}
+          upcomingExams={upcomingExamsList}
+          semesterGoals={semesterGoals}
+          tasks={tasks}
+        />
 
-      {/* Top row overview stats cards */}
-      <DashboardOverview 
-        progressPct={progress.percentage}
-        tasksCount={`${progress.completed}/${progress.total}`}
-        studyTimeStr={studyTimeText}
-        streakDays={streak}
-        semesterStr={`Semester ${profile?.semester || 1}`}
-      />
+        <DashboardOverview 
+          progressPct={progress.percentage}
+          tasksCount={`${progress.completed}/${progress.total}`}
+          studyTimeStr={studyTimeText}
+          streakDays={streak}
+          semesterStr={`Semester ${profile?.semester || 1}`}
+        />
+      </div>
+
+      {/* Super Cool Native-Feeling Mobile Home Hero & Big Controls (< md) */}
+      <div className="block md:hidden">
+        <MobileCoolHome
+          userName={profile?.name || user?.email?.split('@')[0] || 'Student'}
+          studyTimeStr={studyTimeText}
+          progressPct={progress.percentage}
+          tasksCount={`${progress.completed}/${progress.total}`}
+          pendingCount={tasks.filter(t => t.due_date === todayStr && t.status !== 'completed' && t.status !== 'cancelled').length}
+          streak={streak}
+          disciplineScore={discipline.score}
+          levelInfo={levelInfo}
+          upcomingExams={upcomingExamsList}
+        />
+      </div>
 
       {/* Gaming Psychology Daily Quests, Rank & Weekly Progress Report */}
       <GamificationQuestHub

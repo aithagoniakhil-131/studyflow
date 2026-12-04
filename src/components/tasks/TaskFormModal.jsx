@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '../ui/Button';
-import { X } from 'lucide-react';
+import { X, Clock, Bell } from 'lucide-react';
 import { TASK_CATEGORIES } from '../../services/taskService';
 import TimePicker12 from '../ui/TimePicker12';
 
@@ -261,25 +261,44 @@ export default function TaskFormModal({ isOpen, onClose, onSave, task = null }) 
             </div>
           </div>
 
-          {/* Deadline Date & Time */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Deadline Date & Time (Time is Optional) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Due Date</label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-zinc-900/60 border border-border-card/80 rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-brand-purple font-sans"
+                className="w-full bg-zinc-900/60 border border-border-card/80 rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-brand-purple font-sans min-h-[44px]"
               />
             </div>
             
             <div className="space-y-1">
-              <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Due Time</label>
-              <TimePicker12
-                value={dueTime}
-                onChange={setDueTime}
-                ariaLabel="Task Due Time"
-              />
+              <label className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                Due Time <span className="text-zinc-500 font-normal normal-case">(Optional)</span>
+              </label>
+              {dueTime ? (
+                <div className="space-y-1.5">
+                  <TimePicker12
+                    value={dueTime}
+                    onChange={setDueTime}
+                    ariaLabel="Task Due Time"
+                  />
+                  <div className="flex items-center gap-1.5 text-[11px] text-sky-300">
+                    <Bell className="w-3 h-3 flex-shrink-0" />
+                    <span>10-min early reminder armed</span>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setDueTime('18:00')}
+                  className="w-full min-h-[44px] bg-zinc-900/60 hover:bg-zinc-800/70 border border-dashed border-border-card rounded-xl px-3 py-2 text-xs text-zinc-400 hover:text-white flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Add deadline time (optional)</span>
+                </button>
+              )}
             </div>
           </div>
 

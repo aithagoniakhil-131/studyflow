@@ -40,6 +40,11 @@ export default function Settings() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showDiscardModal, setShowDiscardModal] = useState(false);
   const [pendingTab, setPendingTab] = useState(null);
+  const [notifPermStatus, setNotifPermStatus] = useState(() => notificationEngine.getPermission());
+
+  useEffect(() => {
+    notificationEngine.getPermissionAsync().then(setNotifPermStatus).catch(() => {});
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -777,7 +782,7 @@ export default function Settings() {
                   <div>
                     <div className="text-xs font-bold text-white">Real Mobile & Desktop Push Alerts</div>
                     <div className="text-xs text-zinc-400 mt-0.5">
-                      Permission status: <strong className="text-sky-300 uppercase">{notificationEngine.getPermission()}</strong>
+                      Permission status: <strong className="text-sky-300 uppercase">{notifPermStatus}</strong>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -785,10 +790,11 @@ export default function Settings() {
                       type="button"
                       onClick={async () => {
                         const perm = await notificationEngine.requestPermission();
+                        setNotifPermStatus(perm);
                         if (perm === 'granted') {
                           await notificationEngine.sendNativeNotification({
                             title: '🔥 StudyFlow Mobile Alert',
-                            body: 'Real notification reminders are active on this device!',
+                            body: 'Hey Champ 💙 Real notification reminders are active on this device! 📚✨',
                             url: '/dashboard'
                           });
                           toast.success('Device notifications enabled!');

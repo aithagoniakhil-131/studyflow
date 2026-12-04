@@ -7,12 +7,14 @@ import { usePomodoro } from '../context/PomodoroContext';
 import { repo } from '../services/repo';
 import { notificationEngine } from '../services/notificationEngine';
 import { sfx } from '../services/sfxEngine';
+import { isNativeApp } from '../utils/platform';
+import { App as CapacitorApp } from '@capacitor/app';
 import { 
   LayoutDashboard, CheckSquare, CalendarDays, CalendarRange, 
   Target, FileText, Library, BarChart3, Compass, Settings, 
   LogOut, Bot, Bell, Search, X, Volume2, VolumeX,
   StickyNote, PanelLeftClose, PanelLeftOpen, Timer, Sparkles, ArrowRight, Radar,
-  Smartphone, Download, Flame
+  Smartphone, Download, Flame, ArrowLeft
 } from 'lucide-react';
 import MobileBottomNav from './navigation/MobileBottomNav';
 import MobileMoreSheet from './navigation/MobileMoreSheet';
@@ -39,15 +41,18 @@ export default function DashboardShell({ children }) {
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [notifPermission, setNotifPermission] = useState(() => notificationEngine.getPermission());
+  const nativeApk = isNativeApp();
+  const lastBackPressRef = React.useRef(0);
 
   // Command Search Modal State
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchIndex, setSearchIndex] = useState({ tasks: [], notes: [], stickies: [], exams: [], resources: [] });
 
-  // Fetch notifications & register PWA + Real Reminder Scheduler
+  // Fetch notifications & register PWA + Real Reminder Scheduler + Native Back Button
   useEffect(() => {
     notificationEngine.registerServiceWorker();
+    notificationEngine.getPermissionAsync().then(setNotifPermission).catch(() => {});
 
     const handleBeforeInstall = (e) => {
       e.preventDefault();
@@ -69,6 +74,7 @@ export default function DashboardShell({ children }) {
           tasks: tasksList,
           exams: examsList,
           streak: profile?.streak || 0,
+          userName: profile?.name || user?.email?.split('@')[0] || 'Student',
           settings,
           onInAppAlert: async (title, message, type) => {
             try {
@@ -92,7 +98,57 @@ export default function DashboardShell({ children }) {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       clearInterval(intervalId);
     };
-  }, [user, profile?.streak, settings]);
+  }, [user, profile?.streak, profile?.name, settings]);
+
+  // Native Android Hardware Back Button Handler (prevents abruptly exiting the APK)
+  useEffect(() => {
+    if (!nativeApk) return;
+    let listenerHandle = null;
+
+    const setupBackHandler = async () => {
+      try {
+        listenerHandle = await CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+          if (searchOpen) {
+            setSearchOpen(false);
+            return;
+          }
+          if (showNotifPanel) {
+            setShowNotifPanel(false);
+            return;
+          }
+          if (showMoreSheet) {
+            setShowMoreSheet(false);
+            return;
+          }
+          if (location.pathname !== '/dashboard') {
+            if (canGoBack && window.history.length > 1) {
+              navigate(-1);
+            } else {
+              navigate('/dashboard');
+            }
+            return;
+          }
+
+          const now = Date.now();
+          if (now - lastBackPressRef.current < 2000) {
+            CapacitorApp.exitApp();
+          } else {
+            lastBackPressRef.current = now;
+            toast.info('Tap back again to exit StudyFlow');
+          }
+        });
+      } catch (err) {
+        console.warn('Capacitor backButton listener skipped:', err);
+      }
+    };
+
+    setupBackHandler();
+    return () => {
+      if (listenerHandle && listenerHandle.remove) {
+        listenerHandle.remove();
+      }
+    };
+  }, [nativeApk, location.pathname, searchOpen, showNotifPanel, showMoreSheet, navigate]);
 
   // Global Cmd/Ctrl + K Shortcut for Command Search
   useEffect(() => {
@@ -266,7 +322,8 @@ export default function DashboardShell({ children }) {
   const getHeaderTitle = () => {
     const path = location.pathname;
     if (path === '/dashboard') {
-      return 'Dashboard';
+      const firstName = profile?.name ? profile.name.split(' ')[0] : '';
+      return firstName ? `Hey, ${firstName} 👋` : 'Dashboard';
     }
 
     const titles = {
@@ -297,7 +354,7 @@ export default function DashboardShell({ children }) {
   };
 
   return (
-    <div className="min-h-screen text-text-primary flex relative selection:bg-white/20 selection:text-white">
+    <div className="h-[100dvh] md:h-auto md:min-h-screen text-text-primary flex relative selection:bg-white/20 selection:text-white overflow-hidden md:overflow-visible">
       {/* Rayse Ambient Aurora Mesh Background */}
       <div className="rayse-aurora-bg" aria-hidden="true" />
 
@@ -438,24 +495,41 @@ export default function DashboardShell({ children }) {
         </div>
       </aside>
 
-      {/* Main Floating Obsidian Workspace Container */}
-      <div className="relative z-10 flex-1 flex flex-col min-h-screen md:min-h-[calc(100vh-1.25rem)] md:my-2.5 md:mr-2.5 md:ml-1 md:rounded-2xl md:border md:border-white/[0.08] md:bg-[#090A0F]/82 md:backdrop-blur-2xl md:shadow-[0_24px_70px_rgba(0,0,0,0.75)] overflow-x-hidden">
-        {/* Topbar */}
-        <header className="h-[4.25rem] bg-[#090A0F]/65 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-between px-5 sm:px-7 z-30 sticky top-0 md:rounded-t-2xl">
-          {/* Left panel: Logo on mobile / Page Title on desktop */}
-          <div className="flex items-center gap-3 text-left min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex md:hidden items-center justify-center flex-shrink-0">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+      {/* Main Floating Obsidian Workspace Container (Locked App Viewport on Mobile so tabs & header stay constant) */}
+      <div className="relative z-10 flex-1 flex flex-col h-full md:h-auto md:min-h-[calc(100vh-1.25rem)] md:my-2.5 md:mr-2.5 md:ml-1 md:rounded-2xl md:border md:border-white/[0.08] md:bg-[#090A0F]/82 md:backdrop-blur-2xl md:shadow-[0_24px_70px_rgba(0,0,0,0.75)] overflow-hidden md:overflow-x-hidden">
+        {/* Topbar (Constant App Header) */}
+        <header className="flex-shrink-0 h-16 md:h-[4.25rem] pt-[env(safe-area-inset-top)] bg-[#090A0F]/85 backdrop-blur-xl border-b border-white/[0.07] flex items-center justify-between px-3.5 sm:px-7 z-30 md:sticky md:top-0 md:rounded-t-2xl">
+          {/* Left panel: Universal Back Button on Mobile sub-pages + Title */}
+          <div className="flex items-center gap-2.5 text-left min-w-0">
+            {location.pathname !== '/dashboard' ? (
+              <button
+                onClick={() => {
+                  sfx.click();
+                  if (window.history.length > 1) navigate(-1);
+                  else navigate('/dashboard');
+                }}
+                className="md:hidden w-10 h-10 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-white flex-shrink-0 active:scale-90 transition-all cursor-pointer"
+                aria-label="Go back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/[0.14] flex md:hidden items-center justify-center flex-shrink-0">
+                <Sparkles className="w-4.5 h-4.5 text-white" />
+              </div>
+            )}
             <div className="min-w-0">
-              <div className="flex items-center gap-3">
-                <h2 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white truncate">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-white truncate">
                   {getHeaderTitle()}
                 </h2>
                 <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-zinc-400 bg-white/[0.04] border border-white/[0.06]">
                   {dateStr}
                 </span>
               </div>
+              <p className="text-[11px] text-zinc-400 sm:hidden truncate leading-none mt-0.5">
+                {dateStr}
+              </p>
             </div>
           </div>
 
@@ -590,20 +664,22 @@ export default function DashboardShell({ children }) {
               )}
             </div>
 
-            {/* Neon Highlighted Mobile App Download Button (Right beside Profile) */}
-            <button
-              onClick={() => {
-                sfx.click();
-                setDownloadModalOpen(true);
-              }}
-              className="neon-app-btn flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer active:scale-95 transition-all flex-shrink-0"
-              aria-label="Download Mobile App from Supabase"
-              title="Download StudyFlow Mobile App"
-            >
-              <Smartphone className="w-4 h-4 text-sky-300" />
-              <span className="hidden sm:inline tracking-tight">Download App</span>
-              <Download className="w-3.5 h-3.5 text-sky-200 hidden md:inline" />
-            </button>
+            {/* Neon Highlighted Mobile App Download Button (Hidden inside Native Mobile APK) */}
+            {!nativeApk && (
+              <button
+                onClick={() => {
+                  sfx.click();
+                  setDownloadModalOpen(true);
+                }}
+                className="neon-app-btn flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer active:scale-95 transition-all flex-shrink-0"
+                aria-label="Download Mobile App from Supabase"
+                title="Download StudyFlow Mobile App"
+              >
+                <Smartphone className="w-4 h-4 text-sky-300" />
+                <span className="hidden sm:inline tracking-tight">Download App</span>
+                <Download className="w-3.5 h-3.5 text-sky-200 hidden md:inline" />
+              </button>
+            )}
 
             {/* Streak Mini Pill */}
             {(profile?.streak || 0) > 0 && (
@@ -638,8 +714,8 @@ export default function DashboardShell({ children }) {
           </div>
         </header>
 
-        {/* Content Outlet Box */}
-        <main className="flex-1 p-5 sm:p-6 md:p-7 pb-28 md:pb-8 relative max-w-full overflow-x-hidden animate-fade-in">
+        {/* Scrollable Content Body (keeps header & bottom tabs constant on mobile) */}
+        <main className="flex-1 overflow-y-auto overscroll-y-contain md:overflow-visible p-4 sm:p-6 md:p-7 pb-28 md:pb-8 relative max-w-full overflow-x-hidden animate-fade-in">
           {children}
         </main>
       </div>
@@ -713,18 +789,20 @@ export default function DashboardShell({ children }) {
         settings={settings}
         onToggleMute={toggleMute}
         onLogout={handleLogout}
-        onOpenDownloadModal={() => setDownloadModalOpen(true)}
+        onOpenDownloadModal={!nativeApk ? () => setDownloadModalOpen(true) : null}
         onEnableReminders={handleEnablePushReminders}
         notifPermission={notifPermission}
       />
 
-      {/* Mobile App Download Modal (Supabase Storage + PWA) */}
-      <MobileAppDownloadModal
-        isOpen={downloadModalOpen}
-        onClose={() => setDownloadModalOpen(false)}
-        deferredPrompt={deferredPrompt}
-        onInstallPWA={handleInstallPWA}
-      />
+      {/* Mobile App Download Modal (Web only — never rendered inside APK) */}
+      {!nativeApk && (
+        <MobileAppDownloadModal
+          isOpen={downloadModalOpen}
+          onClose={() => setDownloadModalOpen(false)}
+          deferredPrompt={deferredPrompt}
+          onInstallPWA={handleInstallPWA}
+        />
+      )}
     </div>
   );
 }

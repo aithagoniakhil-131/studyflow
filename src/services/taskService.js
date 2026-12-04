@@ -1,5 +1,6 @@
 import { repo } from './repo';
 import { awardXP, evaluateAchievements } from './gamificationEngine';
+import { notificationEngine } from './notificationEngine';
 
 // Centralised constants for Task Categories
 export const TASK_CATEGORIES = [
@@ -135,7 +136,11 @@ export const taskService = {
       exam_id: data.exam_id || null
     };
 
-    return repo.tasks.create(userId, payload);
+    const created = await repo.tasks.create(userId, payload);
+    if (created && created.due_date && created.due_time) {
+      notificationEngine.scheduleTaskEarlyReminder(created).catch(() => {});
+    }
+    return created;
   },
 
   update: async (id, data) => {
@@ -158,7 +163,11 @@ export const taskService = {
     const payload = { ...data };
     if (data.title) payload.title = data.title.trim();
     
-    return repo.tasks.update(id, payload);
+    const updated = await repo.tasks.update(id, payload);
+    if (updated && updated.due_date && updated.due_time) {
+      notificationEngine.scheduleTaskEarlyReminder(updated).catch(() => {});
+    }
+    return updated;
   },
 
   delete: async (id) => {
